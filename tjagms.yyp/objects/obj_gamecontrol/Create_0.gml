@@ -19,6 +19,12 @@ DENSITY_EXPONENT = 1.0;
 globalvar MAX_SPEED_RATIO; // cap note speed at base_speed * this ratio (playability)
 MAX_SPEED_RATIO = 1.2;
 
+globalvar MIN_SPEED_RATIO; // floor note speed at base_speed * this ratio
+MIN_SPEED_RATIO = 0.4;
+
+globalvar MIN_ABS_SPEED; // hard floor on note speed (px/frame), any tempo
+MIN_ABS_SPEED = 6;
+
 globalvar CURRENT_SCROLL_COEFFICIENT; // Note speed multiplier
 CURRENT_SCROLL_COEFFICIENT = 1.0;
 

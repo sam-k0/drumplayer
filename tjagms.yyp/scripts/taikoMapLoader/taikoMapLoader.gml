@@ -254,8 +254,12 @@ function interpretTaikoMap(_time_offset, _difficulty_label)
 				var spacing_factor = NOTE_SPACING_FACTOR * power(N / 16, DENSITY_EXPONENT);
 				var pxperbeat = _cellLen * spacing_factor;
 				var ref_speed = (currBPM / 60) * _cellLen * NOTE_SPACING_FACTOR / 60; // normal-note speed
-				var note_speed = min(ref_speed * MAX_SPEED_RATIO, (currBPM / 60) * pxperbeat / 60);
-				if(note_speed < (currBPM / 60) * pxperbeat / 60)
+				var nat_speed = (currBPM / 60) * pxperbeat / 60;
+				var min_speed = max(ref_speed * MIN_SPEED_RATIO, MIN_ABS_SPEED);
+				var max_speed = max(min_speed, ref_speed * MAX_SPEED_RATIO); // never below the floor
+				var note_speed = clamp(nat_speed, min_speed, max_speed);
+
+				if(note_speed != nat_speed)
 				{
 					pxperbeat = note_speed * 60 / (currBPM / 60); // compensate spacing
 				}
@@ -267,7 +271,7 @@ function interpretTaikoMap(_time_offset, _difficulty_label)
 					if(noteTypeChar == "1" || noteTypeChar == "2" || noteTypeChar == "3" || noteTypeChar == "4")
 					{
 						// Musical time of this note (frames)
-						var note_frame = measure_start_frame + (j * beats / N) * (3600 / currBPM);
+						var note_frame = measure_start_frame + (j * beats * 4 / (N * currLower)) * (3600 / currBPM);
 						var spawn_x = CURRENT_SPAWNX + note_speed * (_time_offset + note_frame);
 
 						var varStruct = {
@@ -284,7 +288,7 @@ function interpretTaikoMap(_time_offset, _difficulty_label)
 				}
 
 				// Advance musical time by one full measure
-				song_time_frames += beats * (3600 / currBPM);
+				song_time_frames += beats * (4 / currLower) * (3600 / currBPM);
 				measure_start_frame = song_time_frames;
 				measure_chars = "";
 			}

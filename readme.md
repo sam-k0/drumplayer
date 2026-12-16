@@ -42,6 +42,9 @@ Notes are placed from musical time (frames), so arrival stays on beat. A few glo
   normal. Higher = more room, faster notes.
 - `MAX_SPEED_RATIO` — caps note speed at this multiple of the normal-note speed so dense
   sections stay hittable. Lower = slower notes (and tighter spacing).
+- `MIN_SPEED_RATIO` — floors note speed at this multiple of the normal-note speed, so
+  sparse measures (4/8/12 chars) don't crawl.
+- `MIN_ABS_SPEED` — hard floor on note speed (px/frame) at any tempo, for slow intros.
 
 Position and speed always scale together, so changing these never desyncs notes from the music.
 
