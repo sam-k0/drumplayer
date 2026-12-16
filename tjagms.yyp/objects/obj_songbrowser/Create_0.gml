@@ -116,7 +116,7 @@ function confirm_song()
 {
 	var acc = (current_index+num_boxes/2) % array_length(found_map_structs); // Current selection
 	var selected = found_map_structs[acc]; // Contains struct now
-	show_debug_message(selected);
+	difficulty_selected = clamp(difficulty_selected, 0, get_diff_arr_len() - 1);
 }
 
 function diff_label_to_sprid(label)
