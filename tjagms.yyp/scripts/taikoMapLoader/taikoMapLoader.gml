@@ -1,3 +1,14 @@
+enum TJAMARKER {
+	DATA = 0,
+	START,
+	BPMCHANGE,
+	MEASURE,
+	SCROLL,
+	END
+}
+
+
+
 
 function loadTaikoMap(filename)
 { // Opens a tja file for reading
@@ -84,61 +95,53 @@ function getTaikoCommand(linestr)
 
 	if(llen == 6 && string_copy(linestr,2,5) == "START") // Start command?
 	{
-		return 1;
+		return TJAMARKER.START;
 	}
 
 	if(llen >= 10 && string_copy(linestr,2,9) == "BPMCHANGE")
 	{
-		return 2;
+		return TJAMARKER.BPMCHANGE;
 	}
 
 	if(llen >= 8 && string_copy(linestr,2,7) == "MEASURE")
 	{
-		return 3;
+		return TJAMARKER.MEASURE;
 	}
 
 	if(llen >= 7 && string_copy(linestr,2,6) == "SCROLL")
 	{
-	    return 4;
+	    return TJAMARKER.SCROLL;
 	}
 
 	if(llen >= 4 && string_copy(linestr,2,3) == "END")
 	{
-	    return 5;
+	    return TJAMARKER.END;
 	}
 
-	return 0; // its raw data
+	return TJAMARKER.DATA; // its raw data
 }
 
-function handleTaikoCmd(linestr, command)
+function getTaikoCmdArgs(linestr, command)
 {
 	switch(command)
 	{
-		case 0: // Data
-		var arg = "";
-		return arg;
-		break;
+		case TJAMARKER.DATA: // Data
+		return "";
 
-		case 1: // Start
+		case TJAMARKER.START: // Start
 		return "-1";
-		break;
 
-		case 2: // #BPMCHANGE (args)
-		var arg = string_replace(linestr, "#BPMCHANGE ","");
-		return arg;
-		break;
+		case TJAMARKER.BPMCHANGE: // #BPMCHANGE (args)
+		return string_replace(linestr, "#BPMCHANGE ","");
 
-		case 3: // #MEASURE (args)
-		var arg = string_replace(linestr, "#MEASURE ","");
-		return arg; // Will return sth like "2/4"
+		case TJAMARKER.MEASURE: // #MEASURE (args)
+		return string_replace(linestr, "#MEASURE ","");// Will return sth like "2/4"
 
-		case 4: // #SCROLL (arg)
+		case TJAMARKER.SCROLL: // #SCROLL (arg)
 		return string_replace(linestr, "#SCROLL ", ""); // returns arg as str
-		break;
 
-		case 5: // #END
+		case TJAMARKER.END: // #END
 		return "-1";
-		break;
 	}
 }
 
@@ -171,19 +174,19 @@ function interpretTaikoMap(_time_offset, _difficulty_label)
 		if(string_char_at(line, 1) == "#" && hasFoundDifficultyStart)
 		{
 			var cmd = getTaikoCommand(line);
-			var cmdarg = handleTaikoCmd(line, cmd);
+			var cmdarg = getTaikoCmdArgs(line, cmd);
 
 			switch(cmd)
 			{
-				case 1: // START
+				case TJAMARKER.START: // START
 					break;
 
-				case 2: // BPMCHANGE
+				case TJAMARKER.BPMCHANGE: // BPMCHANGE
 					show_debug_message("--> BPMCHANGE: " + cmdarg);
 					currBPM = real(cmdarg);
 					break;
 
-				case 3: // MEASURE
+				case TJAMARKER.MEASURE: // MEASURE
 				{
 					var _len = string_length(cmdarg);
 					var _upper = "";
@@ -212,11 +215,11 @@ function interpretTaikoMap(_time_offset, _difficulty_label)
 				}
 				break;
 
-				case 4: // SCROLL
+				case TJAMARKER.SCROLL: // SCROLL
 					CURRENT_SCROLL_COEFFICIENT = real(cmdarg);
 					break;
 
-				case 5: // END
+				case TJAMARKER.END: // END
 					show_debug_message("Setting stop flag END");
 					hasToStop = true;
 					break;
